@@ -1,6 +1,6 @@
 # Champs
 
-App Android de estatísticas de futebol, com foco nos campeonatos brasileiros: tabela, jogos por rodada, mata-mata, artilheiros, jogos do dia, lance a lance, escalações, comparação de estatísticas, time do coração, avisos de início e gols e um simulador de pontos corridos. É software livre e não tem anúncios.
+App Android de estatísticas de futebol, com foco nos campeonatos brasileiros: tabela, jogos por rodada, mata-mata, artilheiros, jogos do dia, lance a lance, escalações, comparação de estatísticas, time do coração, avisos dos lances dos jogos (início e fim de cada tempo, gols, cartões vermelhos e fim de jogo) e um simulador de pontos corridos. É software livre e não tem anúncios.
 
 O Champs é inspirado no Kamps, app descontinuado em 2019. Ele recria as funcionalidades, mas não usa nome, marca, imagens nem código do original.
 
@@ -46,12 +46,14 @@ Os builds de release só saem assinados se existir um `keystore.properties` na r
 
 Os testes unitários usam respostas reais da ESPN e do ge gravadas em `app/src/test/resources/espn/` e `app/src/test/resources/ge/`.
 
-Para testar as notificações sem esperar um jogo ao vivo, o build de debug aceita um comando que "rebobina" um jogo real já encerrado: o app passa a acompanhá-lo como se estivesse ao vivo com o placar informado e, na consulta seguinte, avisa os gols que faltam.
+Para testar as notificações sem esperar um jogo ao vivo, o build de debug aceita um comando que "rebobina" um jogo real: o app passa a acompanhá-lo como se estivesse ao vivo com o placar informado e, na consulta seguinte, avisa o que falta (gols, vermelhos, começo e fim de tempo, fim de jogo).
 
 ```sh
 adb shell am broadcast -a io.github.alcindogandhi.champs.debug.REWIND -p io.github.alcindogandhi.champs \
   --es slug bra.1 --es event 401841335 --es date 2026-11-24 --ei home 0 --ei away 0
 ```
+
+Opcionalmente, `--ei period 1 --ez paused true` faz o app partir do intervalo do 1º tempo (para avisar o começo do 2º), e `--ei redHome 0 --ei redAway 0` define os vermelhos já avisados.
 
 ## Scripts
 
@@ -73,7 +75,7 @@ app/src/main/java/io/github/alcindogandhi/champs/
   data/db/          Room: simulações e jogos acompanhados
   data/settings/    DataStore: tema, campeonatos seguidos, time do coração, colunas
   domain/           modelos, SeasonBuilder (rodadas e chaves), StandingsCalculator, LineupLayout, MatchEvents
-  notifications/    avisos de início e gols: MatchWatcher, LiveMatchService, alarmes e WorkManager
+  notifications/    avisos dos lances dos jogos: MatchWatcher, LiveMatchService, alarmes e WorkManager
   ui/               telas em Jetpack Compose
 ```
 

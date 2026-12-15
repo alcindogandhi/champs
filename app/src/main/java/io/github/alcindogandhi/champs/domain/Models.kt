@@ -21,6 +21,10 @@ data class MatchStatus(
     val detail: String = "",
     /** Intervalo entre os tempos (o jogo segue [MatchState.LIVE]). */
     val halftime: Boolean = false,
+    /** Período do jogo na ESPN: 1 e 2 são os tempos, 3 e 4 a prorrogação, 5 os pênaltis; 0 se não informado. */
+    val period: Int = 0,
+    /** Pausa entre períodos: o intervalo, o fim do tempo normal antes da prorrogação etc. */
+    val paused: Boolean = false,
 )
 
 data class MatchSide(
@@ -50,6 +54,8 @@ data class Match(
     val url: String? = null,
     /** Gols do jogo em ordem cronológica, quando a resposta traz o resumo (scoreboard). */
     val goals: List<Goal> = emptyList(),
+    /** Cartões vermelhos (incluído o segundo amarelo) em ordem cronológica, do mesmo resumo. */
+    val redCards: List<Card> = emptyList(),
 ) {
     val isLive get() = status.state == MatchState.LIVE
     val isFinished get() = status.state == MatchState.FINISHED
@@ -70,6 +76,9 @@ data class Match(
         val KICKOFF_MARGIN: Duration = Duration.ofMinutes(2)
     }
 }
+
+/** Cartão vermelho do resumo do scoreboard. */
+data class Card(val teamId: String, val clock: String, val player: String?)
 
 /** Gol do resumo do scoreboard. [teamId] é o time a quem o gol foi creditado no placar. */
 data class Goal(

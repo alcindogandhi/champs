@@ -136,6 +136,20 @@ class EspnMapperTest {
         assertTrue(halftime.halftime)
         val rolling = EspnMapper.status(StatusDto(displayClock = "67'", type = StatusTypeDto(name = "STATUS_SECOND_HALF", state = "in")))
         assertEquals(false, rolling.halftime)
+        assertEquals(false, rolling.paused)
+    }
+
+    @Test
+    fun `periodo e pausas do status`() {
+        fun status(name: String, period: Int, state: String = "in") =
+            EspnMapper.status(StatusDto(period = period, type = StatusTypeDto(name = name, state = state)))
+        assertEquals(2, status("STATUS_SECOND_HALF", 2).period)
+        assertTrue(status("STATUS_HALFTIME", 1).paused)
+        assertTrue(status("STATUS_END_OF_REGULATION", 2).paused)
+        assertEquals(false, status("STATUS_FIRST_HALF", 1).paused)
+        // Encerrado não é pausa, e jogo agendado não tem período.
+        assertEquals(false, status("STATUS_FULL_TIME", 2, state = "post").paused)
+        assertEquals(0, status("STATUS_SCHEDULED", 0, state = "pre").period)
     }
 
     @Test

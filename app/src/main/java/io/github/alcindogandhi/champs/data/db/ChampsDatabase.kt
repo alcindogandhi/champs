@@ -1,6 +1,7 @@
 package io.github.alcindogandhi.champs.data.db
 
 import androidx.room.AutoMigration
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -95,6 +96,12 @@ data class FollowedMatchEntity(
     val lastAway: Int?,
     val auto: Boolean,
     val followedAt: Long,
+    /** Último período visto e se estava numa pausa (ver [io.github.alcindogandhi.champs.domain.MatchStatus]). */
+    @ColumnInfo(defaultValue = "0") val lastPeriod: Int = 0,
+    @ColumnInfo(defaultValue = "0") val lastPaused: Boolean = false,
+    /** Cartões vermelhos já avisados de cada time. */
+    @ColumnInfo(defaultValue = "0") val redHome: Int = 0,
+    @ColumnInfo(defaultValue = "0") val redAway: Int = 0,
 )
 
 @Dao
@@ -124,8 +131,8 @@ interface FollowedMatchDao {
 
 @Database(
     entities = [SimulationEntity::class, SimulatedScoreEntity::class, FollowedMatchEntity::class],
-    version = 2,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    version = 3,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 abstract class ChampsDatabase : RoomDatabase() {
     abstract fun simulations(): SimulationDao

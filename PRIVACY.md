@@ -1,6 +1,6 @@
 # Política de privacidade — Champs
 
-*Vigente desde 25 de novembro de 2026.* [English version below](#privacy-policy--champs).
+*Vigente desde 15 de dezembro de 2026.* [English version below](#privacy-policy--champs).
 
 O Champs (`io.github.alcindogandhi.champs`) é um app de código aberto, mantido por Alcindo Gandhi, que mostra estatísticas de campeonatos de futebol. Ele **não coleta, não envia e não compartilha** nenhum dado pessoal. O app não exige conta e não contém anúncios nem bibliotecas de análise ou rastreamento.
 
@@ -10,7 +10,7 @@ O app usa a internet só para buscar dados públicos de futebol (tabelas, jogos,
 
 ## Notificações
 
-Os avisos de início e gols são gerados no próprio aparelho: o app consulta a ESPN (ou o ge) durante os jogos que você acompanha. Nenhum serviço de notificações de terceiros (como o Firebase) é usado, e nenhum identificador do aparelho é enviado. Durante esses jogos, uma notificação fixa mostra que o app está acompanhando. A permissão "Alarmes e lembretes" serve só para o app acordar na hora do jogo.
+Os avisos dos lances dos jogos (início e fim de cada tempo, gols, cartões vermelhos e fim de jogo) são gerados no próprio aparelho: o app consulta a ESPN (ou o ge) durante os jogos que você acompanha. Nenhum serviço de notificações de terceiros (como o Firebase) é usado, e nenhum identificador do aparelho é enviado. Durante esses jogos, uma notificação fixa mostra que o app está acompanhando. A permissão "Alarmes e lembretes" serve só para o app acordar na hora do jogo.
 
 ## Dados guardados no aparelho
 
@@ -18,7 +18,7 @@ Tudo abaixo fica armazenado apenas no seu aparelho:
 
 - **Preferências:** campeonatos seguidos, time do coração, tema e colunas da tabela.
 - **Simulações:** os nomes das simulações e os placares que você escolheu.
-- **Jogos acompanhados:** os jogos com aviso ligado e o último placar visto de cada um.
+- **Jogos acompanhados:** os jogos com aviso ligado e o último estado visto de cada um (placar, tempo de jogo e cartões vermelhos).
 - **Cache:** cópias das últimas respostas da ESPN e do ge e dos escudos, para o app abrir rápido e funcionar sem internet.
 
 ## Backup do Android
@@ -41,7 +41,7 @@ Alterações nesta política serão publicadas nesta página, com nova data de v
 
 # Privacy policy — Champs
 
-*Effective November 25, 2026.*
+*Effective December 15, 2026.*
 
 Champs (`io.github.alcindogandhi.champs`) is an open-source app, maintained by Alcindo Gandhi, that shows football (soccer) competition statistics. It **does not collect, transmit or share** any personal data. The app requires no account and contains no ads, analytics or tracking libraries.
 
@@ -51,7 +51,7 @@ The app uses the internet only to fetch public football data (standings, matches
 
 ## Notifications
 
-Kick-off and goal alerts are generated on the device itself: the app checks ESPN (or ge) during the matches you follow. No third-party notification service (such as Firebase) is used, and no device identifier is sent. During those matches, an ongoing notification shows that the app is following them. The "Alarms & reminders" permission is used only to wake the app up at kick-off.
+Match alerts (start and end of each half, goals, red cards and full time) are generated on the device itself: the app checks ESPN (or ge) during the matches you follow. No third-party notification service (such as Firebase) is used, and no device identifier is sent. During those matches, an ongoing notification shows that the app is following them. The "Alarms & reminders" permission is used only to wake the app up at kick-off.
 
 ## Data stored on the device
 
@@ -59,7 +59,7 @@ Everything below is stored only on your device:
 
 - **Preferences:** followed competitions, favorite team, theme and table columns.
 - **Simulations:** simulation names and the scores you chose.
-- **Followed matches:** the matches with alerts on and the last score seen for each.
+- **Followed matches:** the matches with alerts on and the last state seen for each (score, match period and red cards).
 - **Cache:** copies of the latest ESPN and ge responses and crests, so the app opens quickly and works offline.
 
 ## Android backup

@@ -29,6 +29,10 @@ class LiveMatchService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var loop: Job? = null
 
+    /** Placares mostrados na notificação fixa: ela só é publicada de novo quando mudam. */
+    @Volatile
+    private var shown: List<Triple<String, Int?, Int?>>? = null
+
     private val container get() = (application as ChampsApp).container
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -42,6 +46,7 @@ class LiveMatchService : Service() {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
         )
         running = true
+        shown = null
         if (loop?.isActive != true) loop = scope.launch { watch() }
         return START_NOT_STICKY
     }
@@ -64,8 +69,15 @@ class LiveMatchService : Service() {
         finish()
     }
 
+    /**
+     * Republicar a cada consulta faria a notificação voltar a cada 30 s depois de dispensada (Android 14+ deixa
+     * dispensar a de serviço em primeiro plano). Só os placares a mudam.
+     */
     @Suppress("MissingPermission") // a notificação do serviço é sempre permitida enquanto ele roda
     private fun updateNotification(active: List<FollowedMatchEntity>) {
+        val content = active.map { Triple(it.eventId, it.lastHome, it.lastAway) }
+        if (content == shown) return
+        shown = content
         if (container.notifier.canNotify()) {
             NotificationManagerCompat.from(this).notify(MatchNotifier.WATCHING_ID, container.notifier.watching(active))
         }

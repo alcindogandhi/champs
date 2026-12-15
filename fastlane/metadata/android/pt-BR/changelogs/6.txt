@@ -1,0 +1,1 @@
+Novos avisos dos jogos acompanhados: intervalo, começo do 2º tempo, prorrogação e pênaltis, cartões vermelhos e fim de jogo. Corrigido: a notificação fixa voltava a cada 30 s depois de dispensada, respostas atrasadas da ESPN repetiam avisos e o autor de um gol podia sair errado.

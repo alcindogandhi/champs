@@ -19,10 +19,12 @@ import java.time.LocalDate
  * Comandos de teste das notificações, só no build de debug:
  *
  * adb shell am broadcast -a io.github.alcindogandhi.champs.debug.REWIND -p io.github.alcindogandhi.champs \
- *   --es slug bra.1 --es event 401841317 --es date 2026-11-24 --ei home 1 --ei away 0
+ *   --es slug bra.1 --es event 401841317 --es date 2026-11-24 --ei home 1 --ei away 0 \
+ *   [--ei period 1 --ez paused true --ei redHome 0 --ei redAway 0]
  *
- * Acompanha o jogo como se estivesse ao vivo com o placar informado e põe o relógio do vigia 30 min depois do
- * início real. Na próxima consulta, o app compara com o placar real e avisa os gols que faltam. O relógio
+ * Acompanha o jogo como se estivesse ao vivo com o placar informado (e, opcionalmente, o período, a pausa e os
+ * vermelhos já vistos) e põe o relógio do vigia 30 min depois do início real. Na próxima consulta, o app
+ * compara com o jogo real e avisa o que falta: gols, vermelhos, começo e fim de tempo, fim de jogo. O relógio
  * volta ao normal quando o processo reinicia.
  */
 class DebugCommandReceiver : BroadcastReceiver() {
@@ -33,6 +35,10 @@ class DebugCommandReceiver : BroadcastReceiver() {
         val date = intent.getStringExtra("date")?.let(LocalDate::parse) ?: LocalDate.now()
         val home = intent.getIntExtra("home", 0)
         val away = intent.getIntExtra("away", 0)
+        val period = intent.getIntExtra("period", 0)
+        val paused = intent.getBooleanExtra("paused", false)
+        val redHome = intent.getIntExtra("redHome", 0)
+        val redAway = intent.getIntExtra("redAway", 0)
         val container = (context.applicationContext as ChampsApp).container
         val pending = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
@@ -55,6 +61,10 @@ class DebugCommandReceiver : BroadcastReceiver() {
                         lastAway = away,
                         auto = false,
                         followedAt = System.currentTimeMillis(),
+                        lastPeriod = period,
+                        lastPaused = paused,
+                        redHome = redHome,
+                        redAway = redAway,
                     ),
                 )
                 container.watcher.reschedule()

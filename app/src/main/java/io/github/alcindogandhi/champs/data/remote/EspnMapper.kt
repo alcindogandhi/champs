@@ -1,6 +1,7 @@
 package io.github.alcindogandhi.champs.data.remote
 
 import io.github.alcindogandhi.champs.catalog.Competition
+import io.github.alcindogandhi.champs.domain.Card
 import io.github.alcindogandhi.champs.domain.EventKind
 import io.github.alcindogandhi.champs.domain.Goal
 import io.github.alcindogandhi.champs.domain.Lineup
@@ -67,6 +68,9 @@ object EspnMapper {
             clock = if (state == MatchState.LIVE) dto?.displayClock.orEmpty() else "",
             detail = type?.shortDetail ?: type?.detail ?: type?.description.orEmpty(),
             halftime = state == MatchState.LIVE && name.contains("HALFTIME"),
+            period = if (state == MatchState.LIVE || state == MatchState.FINISHED) dto?.period ?: 0 else 0,
+            // STATUS_HALFTIME (intervalo) é o único conferido; os demais fins de período seguem o padrão END_OF_*.
+            paused = state == MatchState.LIVE && (name.contains("HALFTIME") || name.contains("END_OF")),
         )
     }
 
@@ -120,6 +124,13 @@ object EspnMapper {
                     scorer = d.athletesInvolved.firstOrNull()?.let { it.displayName ?: it.shortName },
                     ownGoal = d.ownGoal,
                     penalty = d.penaltyKick,
+                )
+            },
+            redCards = comp.details.filter { it.redCard && !it.shootout }.mapNotNull { d ->
+                Card(
+                    teamId = d.team?.id ?: return@mapNotNull null,
+                    clock = d.clock?.displayValue.orEmpty(),
+                    player = d.athletesInvolved.firstOrNull()?.let { it.displayName ?: it.shortName },
                 )
             },
         )

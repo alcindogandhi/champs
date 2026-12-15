@@ -48,6 +48,9 @@ class MatchNotifier(private val context: Context) {
     fun show(match: FollowedMatchEntity, event: MatchEvent) {
         if (!canNotify()) return
         val competition = CompetitionCatalog.get(match.competitionSlug).name
+        fun score(home: Int?, away: Int?) =
+            if (home != null && away != null) "${match.homeName} $home × $away ${match.awayName}" else "${match.homeName} × ${match.awayName}"
+        fun teamName(teamId: String) = if (teamId == match.homeId) match.homeName else match.awayName
         val (title, text, id) = when (event) {
             MatchEvent.Started -> Triple(
                 context.getString(R.string.notification_match_start),
@@ -55,8 +58,6 @@ class MatchNotifier(private val context: Context) {
                 0,
             )
             is MatchEvent.GoalScored -> {
-                val team = if (event.teamId == match.homeId) match.homeName else match.awayName
-                val score = "${match.homeName} ${event.home} × ${event.away} ${match.awayName}"
                 val detail = event.goal?.let { goal ->
                     val kind = when {
                         goal.ownGoal -> " (${context.getString(R.string.notification_own_goal)})"
@@ -66,10 +67,56 @@ class MatchNotifier(private val context: Context) {
                     listOfNotNull(goal.clock.ifBlank { null }, goal.scorer?.let { it + kind }).joinToString(" ")
                 }
                 Triple(
-                    context.getString(R.string.notification_goal, team),
-                    listOfNotNull(score, detail?.ifBlank { null }).joinToString(" · "),
+                    context.getString(R.string.notification_goal, teamName(event.teamId)),
+                    listOfNotNull(score(event.home, event.away), detail?.ifBlank { null }).joinToString(" · "),
                     // Um aviso por placar: dois gols seguidos não se sobrepõem.
                     1 + event.home * 100 + event.away,
+                )
+            }
+            is MatchEvent.RedCard -> {
+                val detail = event.card?.let { listOfNotNull(it.clock.ifBlank { null }, it.player).joinToString(" ") }
+                val side = if (event.teamId == match.homeId) 0 else 1
+                Triple(
+                    context.getString(R.string.notification_red_card, teamName(event.teamId)),
+                    listOfNotNull(score(event.home, event.away), detail?.ifBlank { null }).joinToString(" · "),
+                    // Um aviso por cartão: o n-ésimo vermelho de cada time.
+                    RED_CARD_ID + side * 100 + event.number,
+                )
+            }
+            is MatchEvent.PeriodEnded -> Triple(
+                context.getString(
+                    when (event.period) {
+                        1 -> R.string.notification_halftime
+                        2 -> R.string.notification_end_of_normal_time
+                        3 -> R.string.notification_extra_time_halftime
+                        else -> R.string.notification_end_of_extra_time
+                    },
+                ),
+                score(event.home, event.away),
+                PERIOD_ID + event.period * 2,
+            )
+            is MatchEvent.PeriodStarted -> Triple(
+                context.getString(
+                    when (event.period) {
+                        2 -> R.string.notification_second_half
+                        3 -> R.string.notification_extra_time
+                        4 -> R.string.notification_extra_time_second_half
+                        else -> R.string.notification_shootout
+                    },
+                ),
+                score(event.home, event.away),
+                PERIOD_ID + event.period * 2 + 1,
+            )
+            is MatchEvent.Finished -> {
+                val shootout = if (event.homeShootout != null && event.awayShootout != null) {
+                    context.getString(R.string.notification_shootout_result, event.homeShootout, event.awayShootout)
+                } else {
+                    null
+                }
+                Triple(
+                    context.getString(R.string.notification_full_time),
+                    listOfNotNull(score(event.home, event.away), shootout).joinToString(" · "),
+                    FINISHED_ID,
                 )
             }
         }
@@ -114,6 +161,7 @@ class MatchNotifier(private val context: Context) {
             .setStyle(NotificationCompat.BigTextStyle().bigText(lines.joinToString("\n")))
             .setOngoing(true)
             .setSilent(true)
+            .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setContentIntent(openApp())
             .build()
@@ -142,5 +190,8 @@ class MatchNotifier(private val context: Context) {
         const val CHANNEL_WATCHING = "match_watching"
         const val WATCHING_ID = 1
         private const val SUMMARY_ID = -1
+        private const val PERIOD_ID = 20_000
+        private const val FINISHED_ID = 30_000
+        private const val RED_CARD_ID = 40_000
     }
 }

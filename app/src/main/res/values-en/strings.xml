@@ -220,7 +220,7 @@
 
     <!-- Notifications -->
     <string name="notifications">Notifications</string>
-    <string name="channel_events_name">Goals and kick-offs</string>
+    <string name="channel_events_name">Match events</string>
     <string name="channel_events_description">Alerts for the matches you follow</string>
     <string name="channel_watching_name">Match tracking</string>
     <string name="channel_watching_description">Ongoing notification while the app follows matches in progress</string>
@@ -228,6 +228,17 @@
     <string name="notification_goal">Goal for %1$s!</string>
     <string name="notification_own_goal">own goal</string>
     <string name="notification_penalty">penalty</string>
+    <string name="notification_red_card">Red card for %1$s</string>
+    <string name="notification_halftime">Half-time</string>
+    <string name="notification_second_half">Second half under way</string>
+    <string name="notification_end_of_normal_time">End of normal time</string>
+    <string name="notification_extra_time">Extra time under way</string>
+    <string name="notification_extra_time_halftime">Extra-time half-time</string>
+    <string name="notification_extra_time_second_half">Second half of extra time under way</string>
+    <string name="notification_end_of_extra_time">End of extra time</string>
+    <string name="notification_shootout">Penalty shoot-out</string>
+    <string name="notification_full_time">Full time</string>
+    <string name="notification_shootout_result">%1$d–%2$d on penalties</string>
     <plurals name="notification_watching">
         <item quantity="one">Following %d match</item>
         <item quantity="other">Following %d matches</item>

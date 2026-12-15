@@ -23,6 +23,7 @@ import io.github.alcindogandhi.champs.domain.LastSeen
 import io.github.alcindogandhi.champs.domain.Match
 import io.github.alcindogandhi.champs.domain.MatchEvents
 import io.github.alcindogandhi.champs.domain.MatchState
+import io.github.alcindogandhi.champs.domain.Regression
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -35,7 +36,7 @@ import java.time.Instant
 import java.util.concurrent.TimeUnit
 
 /**
- * Acompanha jogos para avisar início e gols, sem servidor: o próprio aparelho consulta a ESPN.
+ * Acompanha jogos para avisar início e fim de cada tempo, gols, cartões vermelhos e fim de jogo, sem servidor: o próprio aparelho consulta a ESPN.
  *
  * - Na hora de um jogo acompanhado, o [LiveMatchService] (serviço em primeiro plano) consulta a cada 30 s com a
  *   bola rolando e a cada 1 min antes do início e no intervalo (2 e 3 min com a economia de bateria).
@@ -55,6 +56,9 @@ class MatchWatcher(
     private val now: () -> Instant = Instant::now,
 ) {
     private val pollLock = Mutex()
+
+    /** Placar menor visto na última consulta, por jogo, à espera de confirmação (ver [MatchEvents.regression]). */
+    private val heldScores = mutableMapOf<String, Pair<Int?, Int?>>()
 
     fun observeFollowedIds(): Flow<Set<String>> = dao.observeIds().map { it.toSet() }
 
@@ -110,8 +114,20 @@ class MatchWatcher(
             }
             for (followed in list) {
                 val match = found[followed.eventId] ?: continue
+                val previous = followed.lastSeen()
+                val score = match.home.score to match.away.score
+                when (MatchEvents.regression(previous, match)) {
+                    Regression.STATE -> continue
+                    Regression.SCORE -> if (heldScores.put(followed.eventId, score) != score) {
+                        seen += match
+                        continue
+                    }
+                    // Mesmo placar menor em duas consultas seguidas: gol anulado. Grava sem avisar.
+                    null -> Unit
+                }
+                heldScores.remove(followed.eventId)
                 seen += match
-                MatchEvents.detect(followed.lastSeen(), match).forEach { notifier.show(followed, it) }
+                MatchEvents.detect(previous, match).forEach { notifier.show(followed, it) }
                 dao.upsert(match.toEntity(followed.auto, existing = followed))
             }
         }
@@ -235,7 +251,8 @@ class MatchWatcher(
 
     private fun FollowedMatchEntity.state() = runCatching { MatchState.valueOf(lastState) }.getOrDefault(MatchState.SCHEDULED)
 
-    private fun FollowedMatchEntity.lastSeen() = LastSeen(state(), lastHome, lastAway)
+    private fun FollowedMatchEntity.lastSeen() =
+        LastSeen(state(), lastHome, lastAway, lastPeriod, lastPaused, redHome, redAway)
 
     private fun FollowedMatchEntity.kickoffOrNow(): Instant = kickoff?.let(Instant::ofEpochMilli) ?: now()
 
@@ -252,6 +269,10 @@ class MatchWatcher(
         lastAway = away.score,
         auto = existing?.auto ?: auto,
         followedAt = existing?.followedAt ?: now().toEpochMilli(),
+        lastPeriod = status.period,
+        lastPaused = status.paused,
+        redHome = MatchEvents.redCount(existing?.redHome ?: 0, this, home.team.id),
+        redAway = MatchEvents.redCount(existing?.redAway ?: 0, this, away.team.id),
     )
 
     companion object {

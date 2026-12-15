@@ -1,0 +1,1 @@
+New alerts for followed matches: half-time, second half, extra time and penalties, red cards and full time. Fixed: the ongoing notification came back every 30 s after being dismissed, delayed ESPN responses repeated alerts, and a goal could show the wrong scorer.

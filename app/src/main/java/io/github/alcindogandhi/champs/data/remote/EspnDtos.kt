@@ -67,6 +67,7 @@ class DetailDto(
     val clock: ClockDto? = null,
     val team: TeamRefDto? = null,
     val scoringPlay: Boolean = false,
+    val redCard: Boolean = false,
     val ownGoal: Boolean = false,
     val penaltyKick: Boolean = false,
     val shootout: Boolean = false,
