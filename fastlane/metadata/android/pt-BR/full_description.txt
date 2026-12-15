@@ -5,7 +5,7 @@ CAMPEONATOS
 • Os estaduais de todos os estados e do DF, além de divisões de acesso e copas estaduais.
 • Libertadores, Sul-Americana e Campeonato Argentino.
 • Champions League, Europa League, Conference League, Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Liga Portugal e Eredivisie.
-• Copa do Mundo e MLS.
+• Copa do Mundo, Copa Intercontinental da FIFA e MLS.
 Escolha quais acompanhar e eles aparecem no menu.
 
 PARA CADA CAMPEONATO

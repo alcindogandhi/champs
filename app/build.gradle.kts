@@ -17,14 +17,16 @@ val keystoreProps = Properties().apply {
 
 android {
     namespace = "io.github.alcindogandhi.champs"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "io.github.alcindogandhi.champs"
         minSdk = 29
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.0.4"
+        versionCode = 5
+        versionName = "0.0.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

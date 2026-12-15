@@ -18,6 +18,11 @@ data class Competition(
     val zones: List<Zone> = emptyList(),
     /** Caminho da página do campeonato no ge (ex.: `pr/futebol/campeonato-paranaense`); null = ESPN. */
     val gePath: String? = null,
+    /**
+     * Meses buscados antes do início da temporada informado pela ESPN, para campeonatos cuja primeira fase
+     * começa antes dessa data (a Copa Intercontinental 2026 começou em 26/08, e a ESPN informa 01/09).
+     */
+    val monthsBeforeSeason: Int = 0,
 ) {
     val fromGe: Boolean get() = gePath != null
 
@@ -132,6 +137,7 @@ object CompetitionCatalog {
         Competition("ned.1", "Eredivisie", Region.EUROPE, simulable = true, zones = europeanLeague(1..2, 3..4, 17..18, 16..16)),
 
         Competition("fifa.world", "Copa do Mundo", Region.WORLD),
+        Competition("fifa.intercontinental_cup", "Copa Intercontinental", Region.WORLD, monthsBeforeSeason = 1),
         Competition("usa.1", "MLS", Region.WORLD),
         ge("sul-americano-sub-17", "Sul-Americano Sub-17", Region.WORLD, "futebol/sul-americano-sub-17"),
         ge("mundial-sub-17", "Mundial Sub-17", Region.WORLD, "futebol/mundial-sub-17"),

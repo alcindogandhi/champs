@@ -180,7 +180,7 @@ fun MatchScreen(container: AppContainer, slug: String, eventId: String, navigato
         ExactAlarmDialog(
             onAllow = {
                 explainingExactAlarm = false
-                runCatching { context.startActivity(exactAlarmSettingsIntent(context)) }
+                val _ = runCatching { context.startActivity(exactAlarmSettingsIntent(context)) }
             },
             onDismiss = {
                 explainingExactAlarm = false
@@ -209,7 +209,7 @@ private fun GeMatchPanel(match: Match) {
         )
         match.url?.let { url ->
             Spacer(Modifier.height(16.dp))
-            OutlinedButton(onClick = { runCatching { uri.openUri(url) } }) {
+            OutlinedButton(onClick = { val _ = runCatching { uri.openUri(url) } }) {
                 Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.ge_open_match))

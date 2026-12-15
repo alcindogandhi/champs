@@ -69,14 +69,13 @@ fun ManageCompetitionsScreen(container: AppContainer, navigator: Navigator) {
                 items(competitions, key = { it.slug }) { competition ->
                     val checked = competition.slug in followed
                     ListItem(
-                        headlineContent = { Text(competition.name) },
                         trailingContent = { Checkbox(checked = checked, onCheckedChange = null) },
                         modifier = Modifier.toggleable(
                             value = checked,
                             role = Role.Checkbox,
                             onValueChange = { toggle(competition.slug, it) },
                         ),
-                    )
+                    ) { Text(competition.name) }
                 }
             }
         }

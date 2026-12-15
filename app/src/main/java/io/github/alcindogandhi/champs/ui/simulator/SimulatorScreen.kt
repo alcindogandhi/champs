@@ -98,11 +98,10 @@ fun SimulatorScreen(container: AppContainer, slug: String, navigator: Navigator)
             }
             items(list, key = { it.id }) { simulation ->
                 ListItem(
-                    headlineContent = { Text(simulation.name) },
                     supportingContent = { Text(stringResource(R.string.created_at, Format.dateTime(Instant.ofEpochMilli(simulation.createdAt)))) },
                     leadingContent = { Icon(Icons.Outlined.Calculate, contentDescription = null) },
                     modifier = Modifier.clickable { navigator.simulation(simulation.id, slug) },
-                )
+                ) { Text(simulation.name) }
                 HorizontalDivider()
             }
         }

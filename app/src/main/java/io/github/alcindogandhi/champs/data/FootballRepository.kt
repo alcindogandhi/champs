@@ -168,7 +168,10 @@ class EspnDataSource(
         val cachedCurrent = client.cached(currentUrl)
         val current = cachedCurrent?.takeIf { client.currentTime() - it.fetchedAt < SIX_HOURS && !force }
             ?: runCatching { client.fetch(currentUrl) }.getOrElse { error -> cachedCurrent ?: throw error }
-        val months = seasonMonths(json.decodeFromString<ScoreboardDto>(current.text))
+        val months = seasonMonths(
+            json.decodeFromString<ScoreboardDto>(current.text),
+            monthsBefore = CompetitionCatalog.get(slug).monthsBeforeSeason,
+        )
         val urls = months.map { "$SITE/$slug/scoreboard?dates=${it.format(MONTH)}&${localeQuery()}" }
         val thisMonth = YearMonth.now(zone())
         // 2. Jogos mês a mês: meses passados quase não mudam, o mês corrente muda o tempo todo.
@@ -189,16 +192,16 @@ class EspnDataSource(
         }.collect { emit(it) }
     }.flowOn(Dispatchers.Default)
 
-    private fun seasonMonths(dto: ScoreboardDto): List<YearMonth> {
+    private fun seasonMonths(dto: ScoreboardDto, monthsBefore: Int): List<YearMonth> {
         val league = dto.leagues.firstOrNull()
         val start = EspnMapper.parseInstant(league?.season?.startDate ?: league?.calendarStartDate)
         val end = EspnMapper.parseInstant(league?.season?.endDate ?: league?.calendarEndDate)
         if (start == null || end == null) return listOf(YearMonth.now(zone()))
         // As datas da ESPN são meia-noite no fuso dos EUA: em UTC, o início cai no mês certo.
-        var month = YearMonth.from(start.atZone(ZoneOffset.UTC))
+        var month = YearMonth.from(start.atZone(ZoneOffset.UTC)).minusMonths(monthsBefore.toLong())
         val last = YearMonth.from(end.atZone(ZoneOffset.UTC))
         val result = mutableListOf<YearMonth>()
-        while (month <= last && result.size < 14) {
+        while (month <= last && result.size < 14 + monthsBefore) {
             result += month
             month = month.plusMonths(1)
         }

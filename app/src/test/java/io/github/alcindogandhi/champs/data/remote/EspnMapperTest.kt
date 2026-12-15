@@ -77,7 +77,7 @@ class EspnMapperTest {
         val first = groups.first().rows.first()
         assertNotNull(first.zone)
         assertTrue(first.zone!!.color.startsWith("#"))
-        assertNotNull(first.zone!!.description)
+        assertNotNull(first.zone.description)
     }
 
     @Test

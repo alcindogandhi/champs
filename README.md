@@ -23,7 +23,7 @@ adb shell cmd locale set-app-locales io.github.alcindogandhi.champs --locales en
 ## Requisitos
 
 - Android 10 (API 29) ou mais novo no aparelho.
-- JDK 17 ou mais novo e Android SDK com a plataforma 37 para compilar. O Gradle é baixado pelo wrapper.
+- JDK 17 ou mais novo e Android SDK com a plataforma 37.2 para compilar. O Gradle é baixado pelo wrapper.
 
 ## Compilar e instalar
 

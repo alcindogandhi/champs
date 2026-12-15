@@ -101,7 +101,9 @@ fun SettingsScreen(container: AppContainer, navigator: Navigator) {
     }
     val requestPermission = rememberNotificationPermissionRequest { granted ->
         notificationsAllowed = container.notifier.canNotify()
-        if (!granted) runCatching { context.startActivity(notificationSettingsIntent(context)) }
+        if (!granted) {
+            val _ = runCatching { context.startActivity(notificationSettingsIntent(context)) }
+        }
     }
     val current = settings ?: return
 
@@ -131,7 +133,6 @@ fun SettingsScreen(container: AppContainer, navigator: Navigator) {
             HorizontalDivider()
             SectionHeader(stringResource(R.string.notifications))
             ListItem(
-                headlineContent = { Text(stringResource(R.string.notify_favorite_team)) },
                 supportingContent = {
                     Text(
                         current.favorite?.let { stringResource(R.string.notify_favorite_team_description, it.team.name) }
@@ -144,23 +145,22 @@ fun SettingsScreen(container: AppContainer, navigator: Navigator) {
                     scope.launch { container.settings.setNotifyFavorite(enabled) }
                     if (enabled) requestPermission()
                 },
-            )
+            ) { Text(stringResource(R.string.notify_favorite_team)) }
             ListItem(
-                headlineContent = { Text(stringResource(R.string.battery_saver)) },
                 supportingContent = { Text(stringResource(R.string.battery_saver_description)) },
                 leadingContent = { Icon(Icons.Outlined.BatterySaver, contentDescription = null) },
                 trailingContent = { Switch(checked = current.batterySaver, onCheckedChange = null) },
                 modifier = Modifier.toggleable(value = current.batterySaver, role = Role.Switch) { enabled ->
                     scope.launch { container.settings.setBatterySaver(enabled) }
                 },
-            )
+            ) { Text(stringResource(R.string.battery_saver)) }
             Item(
                 Icons.Outlined.Notifications,
                 stringResource(R.string.notifications_permission),
                 stringResource(if (notificationsAllowed) R.string.allowed else R.string.notifications_blocked_tap),
             ) {
                 if (notificationsAllowed) {
-                    runCatching { context.startActivity(notificationSettingsIntent(context)) }
+                    val _ = runCatching { context.startActivity(notificationSettingsIntent(context)) }
                 } else {
                     requestPermission()
                 }
@@ -169,7 +169,7 @@ fun SettingsScreen(container: AppContainer, navigator: Navigator) {
                 Icons.Outlined.Alarm,
                 stringResource(R.string.exact_alarms),
                 stringResource(if (exactAlarms) R.string.exact_alarms_allowed else R.string.exact_alarms_denied),
-            ) { runCatching { context.startActivity(exactAlarmSettingsIntent(context)) } }
+            ) { val _ = runCatching { context.startActivity(exactAlarmSettingsIntent(context)) } }
             HorizontalDivider()
             SectionHeader(stringResource(R.string.data))
             Item(Icons.Outlined.Public, stringResource(R.string.data_source), stringResource(R.string.data_source_description), onClick = null)
@@ -239,9 +239,8 @@ fun SettingsScreen(container: AppContainer, navigator: Navigator) {
 @Composable
 private fun Item(icon: ImageVector, title: String, subtitle: String?, onClick: (() -> Unit)?) {
     ListItem(
-        headlineContent = { Text(title) },
         supportingContent = subtitle?.let { { Text(it) } },
         leadingContent = { Icon(icon, contentDescription = null) },
         modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
-    )
+    ) { Text(title) }
 }

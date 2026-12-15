@@ -36,7 +36,7 @@ Definido em `catalog/CompetitionCatalog.kt`. Cada campeonato tem um id (o slug d
 - **Brasil:** Série A e Série B (simuláveis), Copa do Brasil, Copa do Nordeste, Paulista, Carioca, Mineiro e Gaúcho.
 - **América do Sul:** Libertadores, Sul-Americana e Campeonato Argentino.
 - **Europa:** Champions League, Europa League e Conference League. Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Liga Portugal e Eredivisie (simuláveis).
-- **Mundo:** Copa do Mundo e MLS.
+- **Mundo:** Copa do Mundo, Copa Intercontinental da FIFA e MLS.
 
 O que a ESPN não cobre vem do ge (§4.1): Séries C e D, Brasileirão Feminino, Copa Verde, Copa São Paulo de Futebol Júnior, os estaduais dos outros 23 estados e do DF, divisões de acesso de SP, SC, GO, MG, PB e ES, Copa Paulista, Copa Rio, Copa Espírito Santo, Sul-Americano Sub-17 e Mundial Sub-17. A região **Estaduais** reúne todos os estaduais, venham da ESPN ou do ge. Ficaram de fora as páginas do ge com edição antiga (ex.: Carioca B1 2019), conferido com `scripts/check_ge.py`.
 
@@ -58,7 +58,7 @@ Base `https://site.api.espn.com`. Todo pedido leva o idioma do app: `lang=pt&reg
 | Times | `/apis/site/v2/sports/soccer/{slug}/teams` |
 | Agenda do time | `/apis/site/v2/sports/soccer/{slug}/teams/{id}/schedule`, com `fixture=true` para os próximos jogos |
 
-Limitações da API: intervalos de datas (`dates=A-B`) dão erro 400, e `dates=AAAA` devolve no máximo 100 jogos. Por isso a temporada é buscada mês a mês, entre o início e o fim informados pela ESPN, o que também cobre temporadas europeias que cruzam o ano.
+Limitações da API: intervalos de datas (`dates=A-B`) dão erro 400, e `dates=AAAA` devolve no máximo 100 jogos. Por isso a temporada é buscada mês a mês, entre o início e o fim informados pela ESPN, o que também cobre temporadas europeias que cruzam o ano. Quando a primeira fase começa antes do início informado, o catálogo pede meses a mais (`monthsBeforeSeason`): a Copa Intercontinental 2026 começou em 26/08, e a ESPN informa o início em 01/09.
 
 A ESPN agrupa os jogos por dia no horário de Nova York. Para "Jogos de hoje", o app busca os dois dias da ESPN que cobrem o dia no fuso do aparelho e filtra pelo horário local.
 
